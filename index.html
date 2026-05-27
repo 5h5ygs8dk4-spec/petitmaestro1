@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Petit Maestro 1 — 単語クイズ L1〜L6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Noto+Serif+JP:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #F5EDD6;
+    --dark: #1C1208;
+    --wine: #7A1A1A;
+    --wine-light: #B8453A;
+    --gold: #C9A84C;
+    --gold-light: #E8CC7A;
+    --green: #2D6A3F;
+    --green-light: #E8F5EC;
+    --red-light: #FDF0F0;
+    --red: #C0392B;
+    --surface: #FBF5E8;
+    --border: #D9C99A;
+    --text-muted: #8B7355;
+    /* Lesson accent colors */
+    --l1: #5B7FA6;
+    --l2: #4A8C5C;
+    --l3: #B8860B;
+    --l4: #9B4D2E;
+    --l5: #6B5B95;
+    --l6: #2E6B8A;
+  }
+
+  body {
+    font-family: 'Noto Serif JP', serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(201,168,76,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(122,26,26,0.06) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 560px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    margin-bottom: 1.75rem;
+  }
+
+  .logo-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+
+  .logo-ornament {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold));
+    max-width: 60px;
+  }
+  .logo-ornament.right {
+    background: linear-gradient(to left, transparent, var(--gold));
+  }
+
+  .logo-icon { font-size: 20px; }
+
+  .title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 6vw, 36px);
+    font-weight: 700;
+    color: var(--wine);
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+
+  .subtitle {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  /* ── Lesson Tabs ── */
+  .category-tabs {
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+    margin-bottom: 0.9rem;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 12px;
+    padding: 5px 13px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab-btn:hover { border-color: var(--gold); color: var(--dark); }
+
+  .tab-btn.active {
+    background: var(--wine);
+    color: var(--cream);
+    border-color: var(--wine);
+  }
+
+  .tab-btn[data-cat="l1"].active { background: var(--l1); border-color: var(--l1); }
+  .tab-btn[data-cat="l2"].active { background: var(--l2); border-color: var(--l2); }
+  .tab-btn[data-cat="l3"].active { background: var(--l3); border-color: var(--l3); }
+  .tab-btn[data-cat="l4"].active { background: var(--l4); border-color: var(--l4); }
+  .tab-btn[data-cat="l5"].active { background: var(--l5); border-color: var(--l5); }
+  .tab-btn[data-cat="l6"].active { background: var(--l6); border-color: var(--l6); }
+
+  /* ── Q-count setting ── */
+  .q-setting {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 1.1rem;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .q-setting select {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 12px;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--dark);
+    cursor: pointer;
+  }
+
+  /* ── Progress ── */
+  .progress-wrap { margin-bottom: 1rem; }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .combo-badge {
+    background: var(--gold);
+    color: var(--dark);
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .combo-badge.show { opacity: 1; }
+
+  .progress-track {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--wine), var(--gold));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  /* ── Word Card ── */
+  .word-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.25rem 2rem 2rem;
+    text-align: center;
+    margin-bottom: 1.25rem;
+    position: relative;
+    box-shadow: 0 2px 0 var(--border), 0 4px 16px rgba(28,18,8,0.06);
+  }
+
+  .word-card.shake { animation: shake 0.45s ease; }
+
+  @keyframes shake {
+    0%,100%{transform:translateX(0)}
+    15%{transform:translateX(-10px)}
+    35%{transform:translateX(10px)}
+    55%{transform:translateX(-6px)}
+    75%{transform:translateX(6px)}
+    90%{transform:translateX(-3px)}
+  }
+
+  .word-tag {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--gold);
+    border: 1px solid var(--gold-light);
+    padding: 2px 10px;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    background: rgba(201,168,76,0.08);
+  }
+
+  .lesson-badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 8px;
+    margin-left: 6px;
+    font-weight: 600;
+    opacity: 0.85;
+  }
+
+  .word-fr {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(30px, 8vw, 46px);
+    font-weight: 700;
+    color: var(--wine);
+    line-height: 1.15;
+    margin-bottom: 0.4rem;
+  }
+
+  .word-pos {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  /* ── Choices ── */
+  .choices-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+
+  .choice-btn {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 13px;
+    padding: 15px 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--dark);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    line-height: 1.45;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 0 var(--border);
+  }
+
+  .choice-btn:hover:not(:disabled) {
+    background: #FFF8E8;
+    border-color: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: 0 3px 0 var(--border);
+  }
+
+  .choice-btn:active:not(:disabled) { transform: translateY(0); }
+  .choice-btn:disabled { cursor: default; transform: none !important; box-shadow: 0 1px 0 var(--border); }
+
+  .choice-btn.correct {
+    background: var(--green-light);
+    border-color: var(--green);
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  .choice-btn.wrong {
+    background: var(--red-light);
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  /* ── Feedback ── */
+  .feedback {
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+    min-height: 24px;
+    margin-bottom: 0.75rem;
+  }
+
+  /* ── Next button ── */
+  .next-btn {
+    width: 100%;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 14px;
+    padding: 14px;
+    background: var(--wine);
+    color: var(--cream);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    display: none;
+    transition: background 0.2s;
+    letter-spacing: 0.05em;
+    box-shadow: 0 2px 0 #5A0F0F;
+  }
+
+  .next-btn:hover { background: var(--wine-light); }
+  .next-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #5A0F0F; }
+  .next-btn.show { display: block; }
+
+  /* ── Result Screen ── */
+  #resultScreen { display: none; text-align: center; padding: 1rem 0; }
+  #resultScreen.show { display: block; }
+
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+    box-shadow: 0 2px 0 var(--border), 0 4px 16px rgba(28,18,8,0.06);
+    margin-bottom: 1.25rem;
+  }
+
+  .result-emoji { font-size: 52px; margin-bottom: 1rem; }
+
+  .result-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--wine);
+    margin-bottom: 0.5rem;
+  }
+
+  .result-score {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    font-weight: 700;
+    color: var(--dark);
+    margin: 0.75rem 0 0.25rem;
+    line-height: 1;
+  }
+
+  .result-pct { font-size: 14px; color: var(--text-muted); margin-bottom: 1.5rem; }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+
+  .r-stat {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 8px;
+  }
+  .r-stat-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+  .r-stat-value { font-size: 22px; font-weight: 600; color: var(--dark); }
+
+  .result-comment {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+  }
+
+  .restart-btn {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 14px;
+    padding: 14px 36px;
+    background: var(--wine);
+    color: var(--cream);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s;
+    letter-spacing: 0.05em;
+    box-shadow: 0 2px 0 #5A0F0F;
+  }
+  .restart-btn:hover { background: var(--wine-light); }
+
+  /* ── Word count info ── */
+  .word-count-info {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 1rem;
+    letter-spacing: 0.04em;
+  }
+
+  @media (max-width: 400px) {
+    .choices-grid { grid-template-columns: 1fr; }
+    .title { font-size: 24px; }
+    .word-fr { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="logo-line">
+      <div class="logo-ornament"></div>
+      <div class="logo-icon">🗼</div>
+      <div class="logo-ornament right"></div>
+    </div>
+    <div class="title">Le Petit Maestro 1</div>
+    <div class="subtitle">単語クイズ &mdash; Leçon 1〜6</div>
+  </div>
+
+  <!-- Quiz Main -->
+  <div id="quizMain">
+    <div class="category-tabs" id="categoryTabs">
+      <button class="tab-btn active" data-cat="all"  onclick="setCategory('all')">すべて</button>
+      <button class="tab-btn"        data-cat="l1"   onclick="setCategory('l1')">L.1</button>
+      <button class="tab-btn"        data-cat="l2"   onclick="setCategory('l2')">L.2</button>
+      <button class="tab-btn"        data-cat="l3"   onclick="setCategory('l3')">L.3</button>
+      <button class="tab-btn"        data-cat="l4"   onclick="setCategory('l4')">L.4</button>
+      <button class="tab-btn"        data-cat="l5"   onclick="setCategory('l5')">L.5</button>
+      <button class="tab-btn"        data-cat="l6"   onclick="setCategory('l6')">L.6</button>
+    </div>
+
+    <div class="q-setting">
+      <span>出題数：</span>
+      <select id="qCountSelect" onchange="restart()">
+        <option value="10">10問</option>
+        <option value="15" selected>15問</option>
+        <option value="20">20問</option>
+        <option value="30">30問</option>
+      </select>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="qCounter">問題 1 / 15</span>
+        <span>正解 <strong id="scoreCount">0</strong></span>
+        <span class="combo-badge" id="comboBadge" aria-live="polite"></span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="word-card" id="wordCard">
+      <div class="word-tag" id="wordTag">N.M.</div>
+      <div class="word-fr" id="wordFr">café</div>
+      <div class="word-pos" id="wordPos">名詞（男性）</div>
+    </div>
+
+    <div class="choices-grid" id="choicesGrid"></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">次の問題 →</button>
+    <div class="word-count-info" id="wordCountInfo"></div>
+  </div>
+
+  <!-- Result Screen -->
+  <div id="resultScreen">
+    <div class="result-card">
+      <div class="result-emoji" id="resEmoji">🎉</div>
+      <div class="result-title" id="resTitle">Très bien !</div>
+      <div class="result-score" id="resScore">12 / 15</div>
+      <div class="result-pct" id="resPct">正答率 80%</div>
+      <div class="result-stats">
+        <div class="r-stat"><div class="r-stat-label">正解</div><div class="r-stat-value" id="resCorrect">12</div></div>
+        <div class="r-stat"><div class="r-stat-label">不正解</div><div class="r-stat-value" id="resWrong">3</div></div>
+        <div class="r-stat"><div class="r-stat-label">最大連続</div><div class="r-stat-value" id="resCombo">5</div></div>
+      </div>
+      <div class="result-comment" id="resComment"></div>
+      <button class="restart-btn" onclick="restart()">もう一度挑戦 ↺</button>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ══════════════════════════════════════════════════════
+//  WORD DATABASE — Le Petit Maestro 1, Leçon 1〜6
+//  fields: fr(フランス語), jp(日本語訳), pos(品詞説明), tag(カード表示ラベル), cat(課)
+// ══════════════════════════════════════════════════════
+const WORDS = [
+
+  // ───── Leçon 1 ─────
+  {fr:"Bonjour",      jp:"こんにちは",                   pos:"感動詞",             tag:"INTERJ.",   cat:"l1"},
+  {fr:"Salut",        jp:"やあ、こんにちは",              pos:"感動詞",             tag:"INTERJ.",   cat:"l1"},
+  {fr:"Merci",        jp:"ありがとう",                    pos:"感動詞",             tag:"INTERJ.",   cat:"l1"},
+  {fr:"Au revoir",    jp:"さようなら",                    pos:"感動詞",             tag:"INTERJ.",   cat:"l1"},
+  {fr:"À bientôt",   jp:"また近いうちに",                pos:"感動詞",             tag:"INTERJ.",   cat:"l1"},
+  {fr:"moi",          jp:"私（強調形・独立形）",           pos:"強調人称代名詞",     tag:"PRON.",     cat:"l1"},
+  {fr:"c'est",        jp:"〜は〜です",                    pos:"提示表現",           tag:"EXPR.",     cat:"l1"},
+  {fr:"un",           jp:"一つの（男性名詞につく不定冠詞）",pos:"不定冠詞（男性）",  tag:"ART.",      cat:"l1"},
+  {fr:"une",          jp:"一つの（女性名詞につく不定冠詞）",pos:"不定冠詞（女性）",  tag:"ART.",      cat:"l1"},
+  {fr:"garçon",       jp:"男の子",                       pos:"名詞（男性）",       tag:"N.M.",      cat:"l1"},
+  {fr:"fille",        jp:"女の子",                       pos:"名詞（女性）",       tag:"N.F.",      cat:"l1"},
+  {fr:"sac",          jp:"カバン",                       pos:"名詞（男性）",       tag:"N.M.",      cat:"l1"},
+  {fr:"tablette",     jp:"タブレット端末",                pos:"名詞（女性）",       tag:"N.F.",      cat:"l1"},
+  {fr:"café",         jp:"コーヒー、カフェ",              pos:"名詞（男性）",       tag:"N.M.",      cat:"l1"},
+  {fr:"télévision",   jp:"テレビ",                       pos:"名詞（女性）",       tag:"N.F.",      cat:"l1"},
+  {fr:"deux",         jp:"2（に）",                      pos:"数詞",               tag:"NUM.",      cat:"l1"},
+  {fr:"trois",        jp:"3（さん）",                    pos:"数詞",               tag:"NUM.",      cat:"l1"},
+  {fr:"quatre",       jp:"4（よん）",                    pos:"数詞",               tag:"NUM.",      cat:"l1"},
+  {fr:"six",          jp:"6（ろく）",                    pos:"数詞",               tag:"NUM.",      cat:"l1"},
+  {fr:"Paris",        jp:"パリ（フランスの首都）",        pos:"固有名詞（地名）",   tag:"N.PROP.",   cat:"l1"},
+  {fr:"Nice",         jp:"ニース（南フランスの都市）",     pos:"固有名詞（地名）",   tag:"N.PROP.",   cat:"l1"},
+  {fr:"Lyon",         jp:"リヨン（フランス第2の都市）",   pos:"固有名詞（地名）",   tag:"N.PROP.",   cat:"l1"},
+  {fr:"Nantes",       jp:"ナント（ロワール川沿いの都市）", pos:"固有名詞（地名）",   tag:"N.PROP.",   cat:"l1"},
+
+  // ───── Leçon 2 ─────
+  {fr:"je",           jp:"私は",                         pos:"人称代名詞（主語）", tag:"PRON.",     cat:"l2"},
+  {fr:"tu",           jp:"あなたは（親称・単数）",         pos:"人称代名詞（主語）", tag:"PRON.",     cat:"l2"},
+  {fr:"il",           jp:"彼は",                         pos:"人称代名詞（主語）", tag:"PRON.",     cat:"l2"},
+  {fr:"elle",         jp:"彼女は",                       pos:"人称代名詞（主語）", tag:"PRON.",     cat:"l2"},
+  {fr:"nous",         jp:"私たちは",                     pos:"人称代名詞（主語）", tag:"PRON.",     cat:"l2"},
+  {fr:"vous",         jp:"あなた（たち）は",              pos:"人称代名詞（主語）", tag:"PRON.",     cat:"l2"},
+  {fr:"ils",          jp:"彼らは",                       pos:"人称代名詞（主語）", tag:"PRON.",     cat:"l2"},
+  {fr:"elles",        jp:"彼女たちは",                   pos:"人称代名詞（主語）", tag:"PRON.",     cat:"l2"},
+  {fr:"être",         jp:"〜である、存在する",            pos:"動詞（不規則）",     tag:"V.",        cat:"l2"},
+  {fr:"japonais",     jp:"日本の、日本人の",              pos:"形容詞",             tag:"ADJ.",      cat:"l2"},
+  {fr:"français",     jp:"フランスの、フランス人の",       pos:"形容詞",             tag:"ADJ.",      cat:"l2"},
+  {fr:"anglais",      jp:"イギリスの、英語の",            pos:"形容詞",             tag:"ADJ.",      cat:"l2"},
+  {fr:"chinois",      jp:"中国の、中国人の",              pos:"形容詞",             tag:"ADJ.",      cat:"l2"},
+  {fr:"américain",    jp:"アメリカの、アメリカ人の",       pos:"形容詞",             tag:"ADJ.",      cat:"l2"},
+  {fr:"coréen",       jp:"韓国の、韓国人の",              pos:"形容詞",             tag:"ADJ.",      cat:"l2"},
+  {fr:"suisse",       jp:"スイスの、スイス人の",           pos:"形容詞",             tag:"ADJ.",      cat:"l2"},
+  {fr:"étudiant",     jp:"学生",                         pos:"名詞（男性）",       tag:"N.M.",      cat:"l2"},
+  {fr:"journaliste",  jp:"ジャーナリスト",                pos:"名詞（男性/女性）",  tag:"N.",        cat:"l2"},
+  {fr:"musicien",     jp:"音楽家",                       pos:"名詞（男性）",       tag:"N.M.",      cat:"l2"},
+  {fr:"professeur",   jp:"先生、教授",                    pos:"名詞（男性）",       tag:"N.M.",      cat:"l2"},
+  {fr:"assistant",    jp:"アシスタント",                  pos:"名詞（男性）",       tag:"N.M.",      cat:"l2"},
+  {fr:"comédien",     jp:"俳優、コメディアン",            pos:"名詞（男性）",       tag:"N.M.",      cat:"l2"},
+  {fr:"employé",      jp:"会社員、従業員",                pos:"名詞（男性）",       tag:"N.M.",      cat:"l2"},
+  {fr:"de",           jp:"〜出身の、〜の（前置詞）",      pos:"前置詞",             tag:"PRÉP.",     cat:"l2"},
+  {fr:"cinq",         jp:"5（ご）",                      pos:"数詞",               tag:"NUM.",      cat:"l2"},
+  {fr:"huit",         jp:"8（はち）",                    pos:"数詞",               tag:"NUM.",      cat:"l2"},
+  {fr:"dix",          jp:"10（じゅう）",                  pos:"数詞",               tag:"NUM.",      cat:"l2"},
+
+  // ───── Leçon 3 ─────
+  {fr:"parler",       jp:"話す",                         pos:"動詞（er規則）",     tag:"V.",        cat:"l3"},
+  {fr:"habiter",      jp:"住む",                         pos:"動詞（er規則）",     tag:"V.",        cat:"l3"},
+  {fr:"aimer",        jp:"好む、愛する",                  pos:"動詞（er規則）",     tag:"V.",        cat:"l3"},
+  {fr:"étudier",      jp:"勉強する",                     pos:"動詞（er規則）",     tag:"V.",        cat:"l3"},
+  {fr:"danser",       jp:"踊る",                         pos:"動詞（er規則）",     tag:"V.",        cat:"l3"},
+  {fr:"chanter",      jp:"歌う",                         pos:"動詞（er規則）",     tag:"V.",        cat:"l3"},
+  {fr:"le",           jp:"〜（男性名詞につく定冠詞）",     pos:"定冠詞（男性）",     tag:"ART.",      cat:"l3"},
+  {fr:"la",           jp:"〜（女性名詞につく定冠詞）",     pos:"定冠詞（女性）",     tag:"ART.",      cat:"l3"},
+  {fr:"l'",           jp:"〜（母音・無音のhで始まる語につく定冠詞）", pos:"定冠詞（母音前）", tag:"ART.", cat:"l3"},
+  {fr:"les",          jp:"〜（複数名詞につく定冠詞）",     pos:"定冠詞（複数）",     tag:"ART.",      cat:"l3"},
+  {fr:"histoire",     jp:"歴史",                         pos:"名詞（女性）",       tag:"N.F.",      cat:"l3"},
+  {fr:"économie",     jp:"経済学",                       pos:"名詞（女性）",       tag:"N.F.",      cat:"l3"},
+  {fr:"droit",        jp:"法律、法学",                    pos:"名詞（男性）",       tag:"N.M.",      cat:"l3"},
+  {fr:"musique",      jp:"音楽",                         pos:"名詞（女性）",       tag:"N.F.",      cat:"l3"},
+  {fr:"sport",        jp:"スポーツ",                     pos:"名詞（男性）",       tag:"N.M.",      cat:"l3"},
+  {fr:"foot",         jp:"サッカー",                     pos:"名詞（男性）",       tag:"N.M.",      cat:"l3"},
+  {fr:"littérature",  jp:"文学",                         pos:"名詞（女性）",       tag:"N.F.",      cat:"l3"},
+  {fr:"jazz",         jp:"ジャズ",                       pos:"名詞（男性）",       tag:"N.M.",      cat:"l3"},
+  {fr:"natation",     jp:"水泳",                         pos:"名詞（女性）",       tag:"N.F.",      cat:"l3"},
+  {fr:"espagnol",     jp:"スペイン語（スペインの）",       pos:"名詞（男性）/形容詞", tag:"N.M.",     cat:"l3"},
+  {fr:"italien",      jp:"イタリア語（イタリアの）",       pos:"名詞（男性）/形容詞", tag:"N.M.",     cat:"l3"},
+  {fr:"pomme",        jp:"りんご",                       pos:"名詞（女性）",       tag:"N.F.",      cat:"l3"},
+  {fr:"fruit",        jp:"果物",                         pos:"名詞（男性）",       tag:"N.M.",      cat:"l3"},
+  {fr:"gâteau",       jp:"ケーキ、お菓子",                pos:"名詞（男性）",       tag:"N.M.",      cat:"l3"},
+  {fr:"film",         jp:"映画",                         pos:"名詞（男性）",       tag:"N.M.",      cat:"l3"},
+  {fr:"photo",        jp:"写真",                         pos:"名詞（女性）",       tag:"N.F.",      cat:"l3"},
+  {fr:"hôtel",        jp:"ホテル",                       pos:"名詞（男性）",       tag:"N.M.",      cat:"l3"},
+  {fr:"sciences",     jp:"理科、科学",                    pos:"名詞（女性複数）",   tag:"N.F.PL.",   cat:"l3"},
+  {fr:"clé",          jp:"鍵",                           pos:"名詞（女性）",       tag:"N.F.",      cat:"l3"},
+
+  // ───── Leçon 4 ─────
+  {fr:"travailler",   jp:"働く",                         pos:"動詞（er規則）",     tag:"V.",        cat:"l4"},
+  {fr:"ne ... pas",   jp:"〜しない（動詞を挟む否定形）",   pos:"否定表現",           tag:"NÉG.",      cat:"l4"},
+  {fr:"France",       jp:"フランス",                     pos:"固有名詞（地名・女性）", tag:"N.PROP.", cat:"l4"},
+  {fr:"Japon",        jp:"日本",                         pos:"固有名詞（地名・男性）", tag:"N.PROP.", cat:"l4"},
+  {fr:"Chine",        jp:"中国",                         pos:"固有名詞（地名・女性）", tag:"N.PROP.", cat:"l4"},
+  {fr:"Angleterre",   jp:"イギリス",                     pos:"固有名詞（地名・女性）", tag:"N.PROP.", cat:"l4"},
+  {fr:"Italie",       jp:"イタリア",                     pos:"固有名詞（地名・女性）", tag:"N.PROP.", cat:"l4"},
+  {fr:"Canada",       jp:"カナダ",                       pos:"固有名詞（地名・男性）", tag:"N.PROP.", cat:"l4"},
+  {fr:"Corée",        jp:"韓国",                         pos:"固有名詞（地名・女性）", tag:"N.PROP.", cat:"l4"},
+  {fr:"Espagne",      jp:"スペイン",                     pos:"固有名詞（地名・女性）", tag:"N.PROP.", cat:"l4"},
+  {fr:"Brésil",       jp:"ブラジル",                     pos:"固有名詞（地名・男性）", tag:"N.PROP.", cat:"l4"},
+  {fr:"Sénégal",      jp:"セネガル",                     pos:"固有名詞（地名・男性）", tag:"N.PROP.", cat:"l4"},
+  {fr:"États-Unis",   jp:"アメリカ合衆国",                pos:"固有名詞（地名・男性複数）", tag:"N.PROP.", cat:"l4"},
+  {fr:"Suisse",       jp:"スイス（国名）",                pos:"固有名詞（地名・女性）", tag:"N.PROP.", cat:"l4"},
+  {fr:"en",           jp:"〜に・へ（女性国名の前で使う前置詞）", pos:"前置詞",       tag:"PRÉP.",     cat:"l4"},
+  {fr:"au",           jp:"〜に・へ（男性国名・場所 = à+le）", pos:"縮約冠詞",       tag:"PRÉP.",     cat:"l4"},
+  {fr:"aux",          jp:"〜に・へ（複数名詞の前 = à+les）",   pos:"縮約冠詞",       tag:"PRÉP.",     cat:"l4"},
+  {fr:"à",            jp:"〜に・へ（都市名など）",         pos:"前置詞",             tag:"PRÉP.",     cat:"l4"},
+  {fr:"onze",         jp:"11（じゅういち）",              pos:"数詞",               tag:"NUM.",      cat:"l4"},
+  {fr:"douze",        jp:"12（じゅうに）",                pos:"数詞",               tag:"NUM.",      cat:"l4"},
+  {fr:"treize",       jp:"13（じゅうさん）",              pos:"数詞",               tag:"NUM.",      cat:"l4"},
+  {fr:"quatorze",     jp:"14（じゅうし）",                pos:"数詞",               tag:"NUM.",      cat:"l4"},
+  {fr:"quinze",       jp:"15（じゅうご）",                pos:"数詞",               tag:"NUM.",      cat:"l4"},
+  {fr:"seize",        jp:"16（じゅうろく）",              pos:"数詞",               tag:"NUM.",      cat:"l4"},
+  {fr:"dix-neuf",     jp:"19（じゅうく）",                pos:"数詞",               tag:"NUM.",      cat:"l4"},
+  {fr:"vingt",        jp:"20（にじゅう）",                pos:"数詞",               tag:"NUM.",      cat:"l4"},
+
+  // ───── Leçon 5 ─────
+  {fr:"avoir",        jp:"持っている、〜がある",           pos:"動詞（不規則）",     tag:"V.",        cat:"l5"},
+  {fr:"il y a",       jp:"〜がある・いる（存在表現）",     pos:"存在表現",           tag:"EXPR.",     cat:"l5"},
+  {fr:"des",          jp:"いくつかの（複数名詞につく不定冠詞）", pos:"不定冠詞（複数）", tag:"ART.",   cat:"l5"},
+  {fr:"dictionnaire", jp:"辞書",                         pos:"名詞（男性）",       tag:"N.M.",      cat:"l5"},
+  {fr:"ordinateur",   jp:"パソコン、コンピュータ",         pos:"名詞（男性）",       tag:"N.M.",      cat:"l5"},
+  {fr:"livre",        jp:"本",                           pos:"名詞（男性）",       tag:"N.M.",      cat:"l5"},
+  {fr:"gomme",        jp:"消しゴム",                     pos:"名詞（女性）",       tag:"N.F.",      cat:"l5"},
+  {fr:"carte",        jp:"カード、地図",                  pos:"名詞（女性）",       tag:"N.F.",      cat:"l5"},
+  {fr:"stylo",        jp:"ペン、ボールペン",              pos:"名詞（男性）",       tag:"N.M.",      cat:"l5"},
+  {fr:"table",        jp:"テーブル",                     pos:"名詞（女性）",       tag:"N.F.",      cat:"l5"},
+  {fr:"cours",        jp:"授業",                         pos:"名詞（男性）",       tag:"N.M.",      cat:"l5"},
+  {fr:"âge",          jp:"年齢",                         pos:"名詞（男性）",       tag:"N.M.",      cat:"l5"},
+  {fr:"ami",          jp:"友人",                         pos:"名詞（男性）",       tag:"N.M.",      cat:"l5"},
+  {fr:"an",           jp:"年、〜歳",                     pos:"名詞（男性）",       tag:"N.M.",      cat:"l5"},
+  {fr:"aujourd'hui",  jp:"今日",                         pos:"副詞",               tag:"ADV.",      cat:"l5"},
+  {fr:"demain",       jp:"明日",                         pos:"副詞",               tag:"ADV.",      cat:"l5"},
+  {fr:"aussi",        jp:"〜も、そのうえ",                pos:"副詞",               tag:"ADV.",      cat:"l5"},
+  {fr:"trente",       jp:"30（さんじゅう）",              pos:"数詞",               tag:"NUM.",      cat:"l5"},
+  {fr:"quarante",     jp:"40（よんじゅう）",              pos:"数詞",               tag:"NUM.",      cat:"l5"},
+  {fr:"cinquante",    jp:"50（ごじゅう）",                pos:"数詞",               tag:"NUM.",      cat:"l5"},
+  {fr:"soixante",     jp:"60（ろくじゅう）",              pos:"数詞",               tag:"NUM.",      cat:"l5"},
+
+  // ───── Leçon 6 ─────
+  {fr:"faire",        jp:"する、作る",                    pos:"動詞（不規則）",     tag:"V.",        cat:"l6"},
+  {fr:"aller",        jp:"行く",                         pos:"動詞（不規則）",     tag:"V.",        cat:"l6"},
+  {fr:"écouter",      jp:"聞く、耳を傾ける",              pos:"動詞（er規則）",     tag:"V.",        cat:"l6"},
+  {fr:"regarder",     jp:"見る、眺める",                  pos:"動詞（er規則）",     tag:"V.",        cat:"l6"},
+  {fr:"rester",       jp:"残る、家にいる",                pos:"動詞（er規則）",     tag:"V.",        cat:"l6"},
+  {fr:"restaurant",   jp:"レストラン",                   pos:"名詞（男性）",       tag:"N.M.",      cat:"l6"},
+  {fr:"cinéma",       jp:"映画館",                       pos:"名詞（男性）",       tag:"N.M.",      cat:"l6"},
+  {fr:"médiathèque",  jp:"メディアライブラリ",            pos:"名詞（女性）",       tag:"N.F.",      cat:"l6"},
+  {fr:"parc",         jp:"公園",                         pos:"名詞（男性）",       tag:"N.M.",      cat:"l6"},
+  {fr:"université",   jp:"大学",                         pos:"名詞（女性）",       tag:"N.F.",      cat:"l6"},
+  {fr:"supermarché",  jp:"スーパーマーケット",             pos:"名詞（男性）",       tag:"N.M.",      cat:"l6"},
+  {fr:"musée",        jp:"美術館、博物館",                pos:"名詞（男性）",       tag:"N.M.",      cat:"l6"},
+  {fr:"banque",       jp:"銀行",                         pos:"名詞（女性）",       tag:"N.F.",      cat:"l6"},
+  {fr:"toilettes",    jp:"トイレ",                       pos:"名詞（女性複数）",   tag:"N.F.PL.",   cat:"l6"},
+  {fr:"maison",       jp:"家",                           pos:"名詞（女性）",       tag:"N.F.",      cat:"l6"},
+  {fr:"cuisine",      jp:"料理、台所",                    pos:"名詞（女性）",       tag:"N.F.",      cat:"l6"},
+  {fr:"ménage",       jp:"家事",                         pos:"名詞（男性）",       tag:"N.M.",      cat:"l6"},
+  {fr:"courses",      jp:"買い物",                       pos:"名詞（女性複数）",   tag:"N.F.PL.",   cat:"l6"},
+  {fr:"week-end",     jp:"週末",                         pos:"名詞（男性）",       tag:"N.M.",      cat:"l6"},
+  {fr:"karaoké",      jp:"カラオケ",                     pos:"名詞（男性）",       tag:"N.M.",      cat:"l6"},
+  {fr:"lundi",        jp:"月曜日",                       pos:"名詞（男性）",       tag:"N.M.",      cat:"l6"},
+  {fr:"mardi",        jp:"火曜日",                       pos:"名詞（男性）",       tag:"N.M.",      cat:"l6"},
+  {fr:"mercredi",     jp:"水曜日",                       pos:"名詞（男性）",       tag:"N.M.",      cat:"l6"},
+  {fr:"jeudi",        jp:"木曜日",                       pos:"名詞（男性）",       tag:"N.M.",      cat:"l6"},
+  {fr:"vendredi",     jp:"金曜日",                       pos:"名詞（男性）",       tag:"N.M.",      cat:"l6"},
+  {fr:"samedi",       jp:"土曜日",                       pos:"名詞（男性）",       tag:"N.M.",      cat:"l6"},
+  {fr:"dimanche",     jp:"日曜日",                       pos:"名詞（男性）",       tag:"N.M.",      cat:"l6"},
+  {fr:"en général",   jp:"普段、一般的に",                pos:"表現",               tag:"EXPR.",     cat:"l6"},
+];
+
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+let currentCat = 'all';
+let totalQ     = 15;
+let pool       = [];
+let usedIdx    = [];
+let currentWord = null;
+let score      = 0;
+let combo      = 0;
+let maxCombo   = 0;
+let qIndex     = 0;
+let answered   = false;
+
+const CAT_LABEL = {
+  all:"すべて", l1:"Leçon 1", l2:"Leçon 2", l3:"Leçon 3",
+  l4:"Leçon 4", l5:"Leçon 5", l6:"Leçon 6"
+};
+
+function getPool() {
+  return currentCat === 'all' ? WORDS : WORDS.filter(w => w.cat === currentCat);
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function setCategory(cat) {
+  currentCat = cat;
+  document.querySelectorAll('.tab-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.cat === cat));
+  restart();
+}
+
+function restart() {
+  totalQ   = parseInt(document.getElementById('qCountSelect').value, 10);
+  pool     = shuffle(getPool());
+  usedIdx  = [];
+  score = combo = maxCombo = qIndex = 0;
+  answered = false;
+
+  document.getElementById('resultScreen').classList.remove('show');
+  document.getElementById('quizMain').style.display = 'block';
+  document.getElementById('scoreCount').textContent  = '0';
+  document.getElementById('comboBadge').classList.remove('show');
+  document.getElementById('comboBadge').textContent  = '';
+
+  const cnt = pool.length;
+  const effectiveQ = Math.min(totalQ, cnt);
+  document.getElementById('wordCountInfo').textContent =
+    `収録語数 ${WORDS.length}語 ／ ${CAT_LABEL[currentCat]} ${cnt}語 ／ 出題 ${effectiveQ}問`;
+
+  loadQuestion();
+}
+
+function pickWord() {
+  const available = pool.filter((_, i) => !usedIdx.includes(i));
+  if (available.length === 0) { usedIdx = []; return pickWord(); }
+  const pick = available[Math.floor(Math.random() * available.length)];
+  usedIdx.push(pool.indexOf(pick));
+  return pick;
+}
+
+function loadQuestion() {
+  const effectiveTotal = Math.min(totalQ, pool.length);
+  if (qIndex >= effectiveTotal) { showResult(); return; }
+  answered = false;
+
+  currentWord = pickWord();
+
+  document.getElementById('wordTag').textContent  = currentWord.tag;
+  document.getElementById('wordFr').textContent   = currentWord.fr;
+  document.getElementById('wordPos').textContent  = currentWord.pos;
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('nextBtn').classList.remove('show');
+  document.getElementById('wordCard').classList.remove('shake');
+
+  const pct = (qIndex / effectiveTotal * 100).toFixed(0);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('qCounter').textContent = `問題 ${qIndex + 1} / ${effectiveTotal}`;
+
+  // Build 4 choices: correct + 3 distractors (drawn from ALL words to ensure variety)
+  const usedJp = new Set([currentWord.jp]);
+  const distractors = shuffle(WORDS.filter(w => !usedJp.has(w.jp))).slice(0, 3);
+  const choices = shuffle([currentWord, ...distractors]);
+
+  const grid = document.getElementById('choicesGrid');
+  grid.innerHTML = '';
+  choices.forEach(ch => {
+    const btn = document.createElement('button');
+    btn.className   = 'choice-btn';
+    btn.textContent = ch.jp;
+    btn.addEventListener('click', () => handleChoice(btn, ch.jp === currentWord.jp));
+    grid.appendChild(btn);
+  });
+}
+
+function handleChoice(btn, isCorrect) {
+  if (answered) return;
+  answered = true;
+
+  const effectiveTotal = Math.min(totalQ, pool.length);
+
+  document.querySelectorAll('.choice-btn').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === currentWord.jp) b.classList.add('correct');
+  });
+
+  if (isCorrect) {
+    score++;
+    combo++;
+    if (combo > maxCombo) maxCombo = combo;
+    document.getElementById('scoreCount').textContent = score;
+    document.getElementById('feedback').textContent   = '✓ 正解！ Correct !';
+    if (combo >= 2) {
+      const badge = document.getElementById('comboBadge');
+      badge.textContent = `🔥 ${combo} 連続`;
+      badge.classList.add('show');
+    }
+  } else {
+    btn.classList.add('wrong');
+    combo = 0;
+    document.getElementById('comboBadge').classList.remove('show');
+    document.getElementById('feedback').textContent = `✗ 不正解。正解：「${currentWord.jp}」`;
+    document.getElementById('wordCard').classList.add('shake');
+  }
+
+  qIndex++;
+  document.getElementById('progressFill').style.width =
+    (qIndex / effectiveTotal * 100).toFixed(0) + '%';
+  document.getElementById('nextBtn').classList.add('show');
+}
+
+function nextQuestion() { loadQuestion(); }
+
+function showResult() {
+  document.getElementById('quizMain').style.display = 'none';
+  document.getElementById('resultScreen').classList.add('show');
+
+  const effectiveTotal = Math.min(totalQ, pool.length);
+  const pct = Math.round(score / effectiveTotal * 100);
+  let emoji, title, comment;
+
+  if (pct === 100) {
+    emoji = '🏆'; title = 'Parfait !';
+    comment = '完璧です！Le Petit Maestroの単語はバッチリですね！';
+  } else if (pct >= 80) {
+    emoji = '🎉'; title = 'Très bien !';
+    comment = 'とても良くできました！あと少しで満点です！';
+  } else if (pct >= 60) {
+    emoji = '👍'; title = 'Bien !';
+    comment = 'よくできました。苦手な単語を中心に復習しましょう。';
+  } else if (pct >= 40) {
+    emoji = '📖'; title = 'Passable';
+    comment = 'もう少し！テキストを見直してから再挑戦してみよう。';
+  } else {
+    emoji = '🌱'; title = 'Continuez !';
+    comment = '基礎から積み上げましょう。毎日少しずつ続けることが大切！';
+  }
+
+  document.getElementById('resEmoji').textContent   = emoji;
+  document.getElementById('resTitle').textContent   = title;
+  document.getElementById('resScore').textContent   = `${score} / ${effectiveTotal}`;
+  document.getElementById('resPct').textContent     = `正答率 ${pct}%`;
+  document.getElementById('resCorrect').textContent = score;
+  document.getElementById('resWrong').textContent   = effectiveTotal - score;
+  document.getElementById('resCombo').textContent   = maxCombo;
+  document.getElementById('resComment').textContent = comment;
+}
+
+// ── Init ──
+restart();
+</script>
+</body>
+</html>
